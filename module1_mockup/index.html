@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Good Manners 教學平台 — Module 1 我的家庭(Mockup)</title>
+<style>
+  :root{
+    --ink:#3A3A3A; --ink-soft:#6B6B6B;
+    --cream:#FFF9F0; --paper:#FFFFFF;
+    --primary:#E8734A;   /* 溫暖橘:主行動色 */
+    --primary-soft:#FDEAD9;
+    --teal:#2E8B8B; --teal-soft:#DFF0EE;
+    --gold:#F2B036; --gold-soft:#FBF0D7;
+    --hl:#FFE9A8;        /* 卡拉OK 高亮 */
+    --r-lg:24px; --r-md:16px;
+    --shadow:0 6px 24px rgba(90,60,30,.10);
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;background:var(--cream);color:var(--ink);height:100dvh;overflow:hidden}
+  .screen{display:none;height:100dvh;flex-direction:column}
+  .screen.active{display:flex}
+  button{font-family:inherit;border:none;cursor:pointer;background:none}
+
+  /* ===== 頂欄 ===== */
+  .topbar{display:flex;align-items:center;gap:14px;padding:14px 22px;background:var(--paper);box-shadow:0 2px 10px rgba(90,60,30,.06);z-index:5}
+  .topbar .logo{font-weight:900;color:var(--primary);font-size:1.15rem;letter-spacing:.5px}
+  .topbar .crumb{color:var(--ink-soft);font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .topbar .page-ref{margin-left:auto;background:var(--gold-soft);color:#9A6B00;font-weight:700;padding:6px 14px;border-radius:99px;font-size:.9rem;white-space:nowrap}
+  .btn-exit{background:#F1E9DE;color:var(--ink-soft);padding:8px 16px;border-radius:99px;font-weight:700;font-size:.9rem}
+
+  /* ===== 課程庫 ===== */
+  #home .body{flex:1;overflow-y:auto;padding:28px clamp(16px,4vw,48px)}
+  .home-head{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:6px}
+  .home-head h1{font-size:clamp(1.5rem,2.6vw,2.1rem);font-weight:900}
+  .home-head .sub{color:var(--ink-soft)}
+  .continue-card{margin:18px 0 26px;background:linear-gradient(100deg,var(--primary) 0%,#F09A5E 100%);color:#fff;border-radius:var(--r-lg);padding:22px 26px;display:flex;align-items:center;gap:18px;box-shadow:var(--shadow);flex-wrap:wrap}
+  .continue-card .info{flex:1;min-width:220px}
+  .continue-card .tag{font-size:.85rem;opacity:.9;font-weight:700;letter-spacing:1px}
+  .continue-card .title{font-size:clamp(1.2rem,2vw,1.6rem);font-weight:900;margin:4px 0}
+  .continue-card .meta{font-size:.95rem;opacity:.92}
+  .btn-start{background:#fff;color:var(--primary);font-weight:900;font-size:1.05rem;padding:14px 30px;border-radius:99px;box-shadow:0 4px 14px rgba(0,0,0,.15);transition:transform .15s}
+  .btn-start:hover{transform:scale(1.05)}
+  .module-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+  .mod{background:var(--paper);border-radius:var(--r-lg);padding:20px;box-shadow:var(--shadow);position:relative;transition:transform .15s}
+  .mod .emoji{font-size:2.2rem}
+  .mod h3{margin:8px 0 2px;font-size:1.15rem;font-weight:900}
+  .mod .en{color:var(--ink-soft);font-size:.85rem}
+  .mod .themes{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+  .mod .chip{background:var(--teal-soft);color:var(--teal);font-size:.78rem;font-weight:700;padding:4px 10px;border-radius:99px}
+  .mod.locked{opacity:.55}
+  .mod.locked::after{content:"規劃中";position:absolute;top:14px;right:14px;background:#EEE4D6;color:#9C8B74;font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:99px}
+  .mod.current{outline:3px solid var(--primary)}
+  .mod.current:hover{transform:translateY(-3px);cursor:pointer}
+  .mod .lessons{margin-top:12px;border-top:1px dashed #EADFCE;padding-top:10px;display:none}
+  .mod.current .lessons{display:block}
+  .lesson-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;font-size:.95rem}
+  .lesson-row.active{background:var(--primary-soft);font-weight:700}
+  .lesson-row .pg{margin-left:auto;color:var(--ink-soft);font-size:.8rem}
+  .lesson-row .done{color:var(--teal)}
+
+  /* ===== 授課畫面 ===== */
+  #lesson{background:#FDF6EA}
+  .steps{display:flex;gap:6px;padding:10px 22px 0;background:var(--paper)}
+  .step-tab{flex:1;max-width:190px;text-align:center;padding:10px 6px 12px;border-radius:14px 14px 0 0;font-weight:800;color:var(--ink-soft);font-size:clamp(.8rem,1.4vw,1rem);border-bottom:4px solid transparent}
+  .step-tab .n{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#EDE3D3;color:var(--ink-soft);font-size:.8rem;margin-right:6px}
+  .step-tab.active{color:var(--primary);background:var(--primary-soft);border-bottom-color:var(--primary)}
+  .step-tab.active .n{background:var(--primary);color:#fff}
+  .stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px clamp(14px,3vw,40px) 96px;overflow-y:auto;position:relative}
+
+  /* 泡耳朵 / 看故事 */
+  .storybox{display:flex;gap:clamp(16px,3vw,44px);align-items:center;max-width:1100px;width:100%;flex-wrap:wrap;justify-content:center}
+  .illus{flex:1;min-width:280px;max-width:520px;background:var(--paper);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:14px}
+  .illus svg{width:100%;height:auto;display:block;border-radius:var(--r-md)}
+  .story-text{flex:1;min-width:280px;max-width:520px}
+  .sent{font-size:clamp(1.3rem,2.6vw,2rem);line-height:1.9;padding:10px 16px;border-radius:var(--r-md);margin-bottom:6px;cursor:pointer;transition:background .2s;font-weight:500}
+  .sent .py{display:block;font-size:.58em;color:var(--ink-soft);font-weight:400;letter-spacing:.5px;display:none}
+  body.show-py .sent .py{display:block}
+  .sent:hover{background:#FBF0DC}
+  .sent.now{background:var(--hl);font-weight:700}
+  .listen-hint{text-align:center;color:var(--ink-soft);font-size:1.05rem;margin-top:14px}
+  .big-play{display:grid;place-items:center;width:110px;height:110px;border-radius:50%;background:var(--primary);color:#fff;font-size:3rem;margin:26px auto 0;box-shadow:0 10px 26px rgba(232,115,74,.4);transition:transform .15s}
+  .big-play:hover{transform:scale(1.07)}
+
+  /* 核心詞 */
+  .wordstage{max-width:900px;width:100%;text-align:center}
+  .wordcard{background:var(--paper);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:clamp(20px,4vh,44px) 20px;position:relative}
+  .wordcard .wimg{font-size:clamp(3.4rem,9vh,6rem);line-height:1}
+  .wordcard .zh{font-size:clamp(3rem,10vh,6.4rem);font-weight:900;margin:6px 0 2px}
+  .wordcard .phon{font-size:clamp(1.1rem,2.6vh,1.6rem);color:var(--teal);font-weight:700;letter-spacing:2px}
+  .wordcard .en{margin-top:10px;color:var(--ink-soft);font-size:1.05rem;visibility:hidden}
+  .wordcard.reveal .en{visibility:visible}
+  .word-actions{display:flex;gap:12px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+  .wa{background:var(--teal-soft);color:var(--teal);font-weight:800;padding:12px 22px;border-radius:99px;font-size:1rem}
+  .wa.mouth{background:var(--gold-soft);color:#9A6B00}
+  .word-dots{display:flex;gap:10px;justify-content:center;margin-top:18px}
+  .wdot{width:46px;height:46px;border-radius:50%;background:var(--paper);box-shadow:var(--shadow);display:grid;place-items:center;font-weight:900;font-size:1.1rem;color:var(--ink-soft)}
+  .wdot.on{background:var(--primary);color:#fff}
+  .phon-toggle{position:absolute;top:14px;right:14px;background:#F1E9DE;border-radius:99px;padding:6px 12px;font-size:.8rem;font-weight:700;color:var(--ink-soft)}
+
+  /* 玩起來 */
+  .gamestage{max-width:1000px;width:100%}
+  .team-bar{display:flex;justify-content:center;gap:24px;margin-bottom:18px;flex-wrap:wrap}
+  .team{background:var(--paper);border-radius:var(--r-md);box-shadow:var(--shadow);padding:10px 26px;display:flex;align-items:center;gap:12px;font-weight:900;font-size:1.15rem;border-bottom:5px solid transparent}
+  .team.turn{border-bottom-color:var(--gold)}
+  .team .score{font-size:1.7rem;color:var(--primary)}
+  .tile-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .tile{aspect-ratio:16/9;background:linear-gradient(135deg,var(--teal) 0%,#3FA7A0 100%);border-radius:var(--r-md);color:#fff;font-size:2rem;font-weight:900;display:grid;place-items:center;box-shadow:var(--shadow);transition:transform .15s}
+  .tile:hover{transform:scale(1.04)}
+  .tile.used{background:#E8E0D2;color:#B9AD99;pointer-events:none;box-shadow:none}
+  .qmodal{position:fixed;inset:0;background:rgba(58,44,30,.55);display:none;place-items:center;z-index:40;padding:18px}
+  .qmodal.open{display:grid}
+  .qcard{background:var(--paper);border-radius:var(--r-lg);max-width:720px;width:100%;padding:clamp(24px,5vh,48px) clamp(20px,4vw,44px);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .qcard .q{font-size:clamp(1.4rem,3.4vh,2.2rem);font-weight:900;line-height:1.6}
+  .qcard .a{font-size:clamp(1.2rem,3vh,1.8rem);color:var(--teal);font-weight:800;margin-top:18px;display:none}
+  .qcard.revealed .a{display:block}
+  .qbtns{display:flex;gap:12px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+  .qb{padding:14px 30px;border-radius:99px;font-weight:900;font-size:1.05rem}
+  .qb.reveal{background:var(--gold);color:#5C4300}
+  .qb.ok{background:var(--teal);color:#fff;display:none}
+  .qb.no{background:#E77;color:#fff;display:none}
+  .qcard.revealed .qb.reveal{display:none}
+  .qcard.revealed .qb.ok,.qcard.revealed .qb.no{display:inline-block}
+
+  /* ===== 底部控制列(自動隱藏)===== */
+  .ctrlbar{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-radius:99px;box-shadow:0 8px 30px rgba(90,60,30,.18);display:flex;align-items:center;gap:4px;padding:8px 14px;z-index:30;transition:opacity .4s, transform .3s;max-width:96vw;overflow-x:auto}
+  .ctrlbar.dim{opacity:.25}
+  .ctrlbar:hover{opacity:1}
+  .cb{display:grid;place-items:center;min-width:52px;height:52px;border-radius:50%;font-size:1.35rem;color:var(--ink-soft);transition:background .15s}
+  .cb:hover{background:var(--primary-soft);color:var(--primary)}
+  .cb.main{background:var(--primary);color:#fff;min-width:60px;height:60px;font-size:1.5rem}
+  .cb.active-slow{background:var(--gold-soft);color:#9A6B00}
+  .cb-label{font-size:.62rem;font-weight:700;display:block;margin-top:1px}
+  .cb-wrap{display:flex;flex-direction:column;align-items:center;font-size:0}
+
+  /* ===== 小工具浮層 ===== */
+  .toolkit{position:fixed;inset:0;background:rgba(58,44,30,.45);display:none;place-items:center;z-index:50;padding:18px}
+  .toolkit.open{display:grid}
+  .tk-card{background:var(--paper);border-radius:var(--r-lg);padding:28px;max-width:640px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+  .tk-card h3{font-weight:900;font-size:1.2rem;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+  .tk-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+  .tk{background:var(--cream);border-radius:var(--r-md);padding:18px;text-align:center;box-shadow:inset 0 0 0 1.5px #F0E5D3}
+  .tk .ico{font-size:1.9rem}
+  .tk .name{font-weight:800;margin:6px 0 8px}
+  .tk .val{font-size:1.6rem;font-weight:900;color:var(--primary);min-height:2.2rem}
+  .tk button{background:var(--teal-soft);color:var(--teal);font-weight:800;padding:8px 16px;border-radius:99px;font-size:.85rem;margin:2px}
+  .tk-close{background:#F1E9DE;border-radius:99px;padding:6px 16px;font-weight:700;color:var(--ink-soft);font-size:.9rem}
+
+  @media (max-width:640px){
+    .topbar{padding:10px 14px}
+    .topbar .crumb{display:none}
+    .steps{padding:8px 8px 0;overflow-x:auto}
+    .step-tab{min-width:96px}
+    .tile-grid{grid-template-columns:repeat(2,1fr)}
+    .tile{font-size:1.4rem}
+    .stage{padding-bottom:110px}
+    .cb{min-width:44px;height:44px;font-size:1.15rem}
+    .cb.main{min-width:52px;height:52px}
+  }
+</style>
+</head>
+<body class="show-py-off">
+
+<!-- ================= 課程庫 ================= -->
+<div class="screen active" id="home">
+  <div class="topbar">
+    <span class="logo">🌟 Good Manners</span>
+    <span class="crumb">教師課程庫</span>
+    <span class="page-ref">王老師|快樂中文學校</span>
+  </div>
+  <div class="body">
+    <div class="home-head">
+      <h1>我的課程</h1><span class="sub">教材:Good Manners 品格繪本(261 頁)|六大模組</span>
+    </div>
+    <div class="continue-card">
+      <div class="info">
+        <div class="tag">上次上到</div>
+        <div class="title">Module 1 我的家庭 · 第 1 課 跟長輩問好</div>
+        <div class="meta">📖 對齊課本第 1–2 頁 · 目標詞 4 個 · 品格主題:孝順、尊敬</div>
+      </div>
+      <button class="btn-start" onclick="go('lesson')">▶ 開始上課</button>
+    </div>
+    <div class="module-grid">
+      <div class="mod current" onclick="go('lesson')">
+        <div class="emoji">🏠</div><h3>Module 1 我的家庭</h3><div class="en">My Family</div>
+        <div class="themes"><span class="chip">孝順</span><span class="chip">尊敬</span></div>
+        <div class="lessons">
+          <div class="lesson-row"><span class="done">✔</span> 課前導覽 <span class="pg">p.1</span></div>
+          <div class="lesson-row active">● 第 1 課 跟長輩問好 <span class="pg">p.1–2</span></div>
+          <div class="lesson-row">○ 第 2 課 幫忙做家事 <span class="pg">p.3–4</span></div>
+          <div class="lesson-row">○ 第 3 課 吃飯的禮貌 <span class="pg">p.5–6</span></div>
+          <div class="lesson-row">○ 第 4 課 謝謝爸爸媽媽 <span class="pg">p.7–8</span></div>
+        </div>
+      </div>
+      <div class="mod locked"><div class="emoji">🏫</div><h3>Module 2 我的學校</h3><div class="en">My School</div>
+        <div class="themes"><span class="chip">禮貌</span><span class="chip">好習慣</span></div></div>
+      <div class="mod locked"><div class="emoji">🤝</div><h3>Module 3 我的朋友</h3><div class="en">My Friends</div>
+        <div class="themes"><span class="chip">關懷</span><span class="chip">誠實</span></div></div>
+      <div class="mod locked"><div class="emoji">🥦</div><h3>Module 4 健康生活</h3><div class="en">Healthy Living</div>
+        <div class="themes"><span class="chip">健康</span><span class="chip">安全</span></div></div>
+      <div class="mod locked"><div class="emoji">🌳</div><h3>Module 5 我的社區</h3><div class="en">My Community</div>
+        <div class="themes"><span class="chip">環保</span><span class="chip">尊敬</span></div></div>
+      <div class="mod locked"><div class="emoji">🌱</div><h3>Module 6 品格成長</h3><div class="en">Growing Character</div>
+        <div class="themes"><span class="chip">謙虛</span><span class="chip">理財</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 授課畫面 ================= -->
+<div class="screen" id="lesson">
+  <div class="topbar">
+    <span class="logo">🌟</span>
+    <span class="crumb">Module 1 我的家庭 · 第 1 課 跟長輩問好</span>
+    <span class="page-ref">📖 課本 p.1–2</span>
+    <button class="btn-exit" onclick="go('home')">結束課程</button>
+  </div>
+  <div class="steps">
+    <button class="step-tab active" data-step="0" onclick="setStep(0)"><span class="n">1</span>泡耳朵</button>
+    <button class="step-tab" data-step="1" onclick="setStep(1)"><span class="n">2</span>看故事</button>
+    <button class="step-tab" data-step="2" onclick="setStep(2)"><span class="n">3</span>核心詞</button>
+    <button class="step-tab" data-step="3" onclick="setStep(3)"><span class="n">4</span>玩起來</button>
+  </div>
+
+  <div class="stage" id="stage">
+    <!-- step 0: 泡耳朵 -->
+    <div class="storybox" id="st0">
+      <div class="illus" style="max-width:640px">
+        <svg viewBox="0 0 640 400">
+          <rect width="640" height="400" fill="#FDEFD8"/>
+          <rect y="300" width="640" height="100" fill="#EAD9B8"/>
+          <circle cx="540" cy="80" r="42" fill="#F7C948"/>
+          <rect x="60" y="120" width="220" height="180" rx="12" fill="#FFF7EA" stroke="#E3CFA8" stroke-width="4"/>
+          <polygon points="50,125 170,50 290,125" fill="#E8734A"/>
+          <rect x="145" y="210" width="52" height="90" fill="#C98B5B"/>
+          <!-- 爺爺 -->
+          <circle cx="400" cy="215" r="34" fill="#FBD9B8"/>
+          <path d="M375 200 q25 -22 50 0" fill="#EDEDED"/>
+          <circle cx="390" cy="215" r="4" fill="#5A4632"/><circle cx="410" cy="215" r="4" fill="#5A4632"/>
+          <path d="M388 232 q12 10 24 0" stroke="#B06E45" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <rect x="372" y="248" width="56" height="72" rx="18" fill="#8FB5A2"/>
+          <!-- 小美 -->
+          <circle cx="500" cy="248" r="26" fill="#FBD9B8"/>
+          <path d="M478 238 q22 -20 44 0 l0 12 q-22 -12 -44 0 z" fill="#4A3826"/>
+          <circle cx="492" cy="250" r="3.4" fill="#5A4632"/><circle cx="508" cy="250" r="3.4" fill="#5A4632"/>
+          <path d="M492 260 q8 8 16 0" stroke="#B06E45" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <rect x="480" y="272" width="40" height="52" rx="14" fill="#F2B036"/>
+          <path d="M520 285 q18 -10 14 -26" stroke="#FBD9B8" stroke-width="10" fill="none" stroke-linecap="round"/>
+          <!-- 對話泡泡 -->
+          <g id="bubble" opacity="0">
+            <rect x="430" y="150" width="150" height="54" rx="18" fill="#fff" stroke="#E8734A" stroke-width="3"/>
+            <polygon points="490,204 505,204 495,222" fill="#fff" stroke="#E8734A" stroke-width="3"/>
+            <text x="505" y="186" text-anchor="middle" font-size="26" font-weight="700" fill="#E8734A">早安!</text>
+          </g>
+        </svg>
+      </div>
+      <div style="width:100%">
+        <div class="listen-hint">🎧 先聽故事,不看文字——讓耳朵先認識這一課</div>
+        <button class="big-play" id="soakBtn" onclick="playAll(true)">▶</button>
+      </div>
+    </div>
+
+    <!-- step 1: 看故事 -->
+    <div class="storybox" id="st1" style="display:none">
+      <div class="illus">
+        <svg viewBox="0 0 640 400">
+          <rect width="640" height="400" fill="#FDEFD8"/>
+          <rect y="300" width="640" height="100" fill="#EAD9B8"/>
+          <circle cx="540" cy="80" r="42" fill="#F7C948"/>
+          <rect x="60" y="120" width="220" height="180" rx="12" fill="#FFF7EA" stroke="#E3CFA8" stroke-width="4"/>
+          <polygon points="50,125 170,50 290,125" fill="#E8734A"/>
+          <rect x="145" y="210" width="52" height="90" fill="#C98B5B"/>
+          <circle cx="400" cy="215" r="34" fill="#FBD9B8"/>
+          <path d="M375 200 q25 -22 50 0" fill="#EDEDED"/>
+          <circle cx="390" cy="215" r="4" fill="#5A4632"/><circle cx="410" cy="215" r="4" fill="#5A4632"/>
+          <path d="M388 232 q12 10 24 0" stroke="#B06E45" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <rect x="372" y="248" width="56" height="72" rx="18" fill="#8FB5A2"/>
+          <circle cx="500" cy="248" r="26" fill="#FBD9B8"/>
+          <path d="M478 238 q22 -20 44 0 l0 12 q-22 -12 -44 0 z" fill="#4A3826"/>
+          <circle cx="492" cy="250" r="3.4" fill="#5A4632"/><circle cx="508" cy="250" r="3.4" fill="#5A4632"/>
+          <path d="M492 260 q8 8 16 0" stroke="#B06E45" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <rect x="480" y="272" width="40" height="52" rx="14" fill="#F2B036"/>
+          <path d="M520 285 q18 -10 14 -26" stroke="#FBD9B8" stroke-width="10" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="story-text" id="sentList"></div>
+    </div>
+
+    <!-- step 2: 核心詞 -->
+    <div class="wordstage" id="st2" style="display:none">
+      <div class="wordcard" id="wordcard">
+        <button class="phon-toggle" onclick="togglePhon()" id="phonBtn">注音 ↔ 拼音</button>
+        <div class="wimg" id="wImg"></div>
+        <div class="zh" id="wZh"></div>
+        <div class="phon" id="wPhon"></div>
+        <div class="en" id="wEn"></div>
+        <div class="word-actions">
+          <button class="wa" onclick="speakWord()">🔊 唸一次</button>
+          <button class="wa" onclick="speakWord(true)">🐢 慢速</button>
+          <button class="wa mouth" onclick="alert('(原型示意)這裡播放母語者嘴型特寫影片,全班跟著唸')">👄 嘴型影片</button>
+          <button class="wa" onclick="revealEn()">💬 英文提示</button>
+        </div>
+      </div>
+      <div class="word-dots" id="wDots"></div>
+    </div>
+
+    <!-- step 3: 玩起來 -->
+    <div class="gamestage" id="st3" style="display:none">
+      <div class="team-bar">
+        <div class="team turn" id="teamA">🐯 老虎隊 <span class="score" id="scoreA">0</span></div>
+        <div class="team" id="teamB">🐼 熊貓隊 <span class="score" id="scoreB">0</span></div>
+      </div>
+      <div class="tile-grid" id="tiles"></div>
+      <p style="text-align:center;color:var(--ink-soft);margin-top:14px;font-size:.95rem">輪流選號 → 全隊口頭回答 → 老師按「揭曉」再判對錯(零學生裝置 · 合作不淘汰)</p>
+    </div>
+  </div>
+
+  <!-- 控制列 -->
+  <div class="ctrlbar" id="ctrl">
+    <div class="cb-wrap"><button class="cb" onclick="prevSent()">⏮</button><span class="cb-label">上一句</span></div>
+    <div class="cb-wrap"><button class="cb main" id="playBtn" onclick="playAll()">▶</button><span class="cb-label">播放</span></div>
+    <div class="cb-wrap"><button class="cb" onclick="nextSent()">⏭</button><span class="cb-label">下一句</span></div>
+    <div class="cb-wrap"><button class="cb" id="slowBtn" onclick="toggleSlow()">🐢</button><span class="cb-label">慢速</span></div>
+    <div class="cb-wrap"><button class="cb" onclick="togglePy()">ㄅ</button><span class="cb-label">拼音</span></div>
+    <div class="cb-wrap"><button class="cb" onclick="openTk()">🧰</button><span class="cb-label">小工具</span></div>
+  </div>
+</div>
+
+<!-- ============ 題目彈窗 ============ -->
+<div class="qmodal" id="qmodal">
+  <div class="qcard" id="qcard">
+    <div class="q" id="qText"></div>
+    <div class="a" id="aText"></div>
+    <div class="qbtns">
+      <button class="qb reveal" onclick="revealA()">👀 揭曉答案</button>
+      <button class="qb ok" onclick="judge(true)">⭕ 答對了!</button>
+      <button class="qb no" onclick="judge(false)">❌ 再想想</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 小工具浮層 ============ -->
+<div class="toolkit" id="toolkit">
+  <div class="tk-card">
+    <h3>課堂小工具 <button class="tk-close" onclick="closeTk()">關閉 ✕</button></h3>
+    <div class="tk-grid">
+      <div class="tk"><div class="ico">⏱️</div><div class="name">計時器</div>
+        <div class="val" id="tVal">30</div>
+        <button onclick="startTimer()">開始</button><button onclick="resetTimer()">重設</button></div>
+      <div class="tk"><div class="ico">🎲</div><div class="name">隨機點名</div>
+        <div class="val" id="pickVal">—</div>
+        <button onclick="pickStudent()">抽一位</button></div>
+      <div class="tk"><div class="ico">👥</div><div class="name">隨機分組</div>
+        <div class="val" id="grpVal" style="font-size:.95rem">—</div>
+        <button onclick="makeGroups()">分 2 組</button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------------- 資料(第 1 課 跟長輩問好) ---------------- */
+const SENTS = [
+  {zh:'早上,小美看到爺爺。', py:'zǎoshang, Xiǎoměi kàndào yéye.'},
+  {zh:'她大聲說:「爺爺,早安!」', py:'tā dàshēng shuō: "yéye, zǎo'+'ān!"'},
+  {zh:'爺爺笑著說:「小美真有禮貌!」', py:'yéye xiàozhe shuō: "Xiǎoměi zhēn yǒu lǐmào!"'},
+  {zh:'跟長輩問好,是孝順的表現。', py:'gēn zhǎngbèi wènhǎo, shì xiàoshùn de biǎoxiàn.'},
+];
+const WORDS = [
+  {zh:'爺爺', img:'👴', py:'yé ye', zy:'ㄧㄝˊ ㄧㄝ˙', en:'grandpa'},
+  {zh:'早安', img:'🌅', py:'zǎo ān', zy:'ㄗㄠˇ ㄢ', en:'good morning'},
+  {zh:'問好', img:'👋', py:'wèn hǎo', zy:'ㄨㄣˋ ㄏㄠˇ', en:'to greet'},
+  {zh:'有禮貌', img:'🙇', py:'yǒu lǐ mào', zy:'ㄧㄡˇ ㄌㄧˇ ㄇㄠˋ', en:'polite'},
+];
+const QUESTIONS = [
+  {q:'早上看到爺爺,要說什麼?', a:'「爺爺,早安!」'},
+  {q:'「問好」是什麼意思?做做看!', a:'跟別人打招呼(揮手說早安/你好)'},
+  {q:'全隊一起唸:「小美真有禮貌!」', a:'老師聽全隊發音,節奏整齊就過關'},
+  {q:'跟長輩問好,是什麼的表現?', a:'孝順(ㄒㄧㄠˋ ㄕㄨㄣˋ)'},
+  {q:'用「早安」造一個句子', a:'合理就算對,例:「媽媽,早安!」'},
+  {q:'看到奶奶,要說什麼?', a:'「奶奶,早安!」(舉一反三)'},
+];
+const STUDENTS = ['小美','大衛','安安','Kevin','美美','Lucas','小寶','Emma'];
+
+/* ---------------- 導航 ---------------- */
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  stopSpeak();
+}
+let step = 0;
+function setStep(n){
+  step = n; stopSpeak();
+  document.querySelectorAll('.step-tab').forEach(t=>t.classList.toggle('active', +t.dataset.step===n));
+  for(let i=0;i<4;i++) document.getElementById('st'+i).style.display = (i===n)?'':'none';
+  document.getElementById('ctrl').style.display = (n<=2)?'flex':'none';
+}
+
+/* ---------------- 語音(Web Speech 原型示意) ---------------- */
+let slow=false, speaking=false, cur=-1;
+function toggleSlow(){ slow=!slow; document.getElementById('slowBtn').classList.toggle('active-slow',slow); }
+function speak(text, cb){
+  try{
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang='zh-TW'; u.rate = slow?0.6:0.85; u.onend=()=>cb&&cb();
+    speechSynthesis.speak(u);
+  }catch(e){ setTimeout(()=>cb&&cb(), 1200); }
+}
+function stopSpeak(){ try{speechSynthesis.cancel();}catch(e){} speaking=false; markSent(-1);
+  const b=document.getElementById('playBtn'); if(b) b.textContent='▶';
+  const bb=document.getElementById('bubble'); if(bb) bb.setAttribute('opacity','0'); }
+
+/* ---------------- 故事句子 ---------------- */
+const list = document.getElementById('sentList');
+SENTS.forEach((s,i)=>{
+  const d=document.createElement('div'); d.className='sent'; d.id='sent'+i;
+  d.innerHTML = s.zh + '<span class="py">'+s.py+'</span>';
+  d.onclick=()=>{ stopSpeak(); markSent(i); speak(s.zh,()=>markSent(-1)); };
+  list.appendChild(d);
+});
+function markSent(i){ cur=i; document.querySelectorAll('.sent').forEach((el,j)=>el.classList.toggle('now', j===i)); }
+function playAll(soak){
+  if(speaking){ stopSpeak(); return; }
+  speaking=true; document.getElementById('playBtn').textContent='⏸';
+  let i=0;
+  const next=()=>{
+    if(!speaking || i>=SENTS.length){ stopSpeak(); return; }
+    markSent(i);
+    if(soak && i===1) document.getElementById('bubble').setAttribute('opacity','1');
+    speak(SENTS[i].zh, ()=>{ i++; setTimeout(next, 500); });
+  };
+  next();
+}
+function nextSent(){ stopSpeak(); const n=Math.min(cur+1, SENTS.length-1)===cur? cur : (cur+1+SENTS.length)%SENTS.length; markSent(Math.max(0,Math.min(n,SENTS.length-1))); speak(SENTS[Math.max(0,cur)].zh,()=>{}); }
+function prevSent(){ stopSpeak(); const n=Math.max(0,cur-1); markSent(n); speak(SENTS[n].zh,()=>{}); }
+function togglePy(){ document.body.classList.toggle('show-py'); }
+
+/* ---------------- 核心詞 ---------------- */
+let wi=0, useZy=true;
+const dots=document.getElementById('wDots');
+WORDS.forEach((w,i)=>{ const d=document.createElement('button'); d.className='wdot'; d.textContent=i+1; d.onclick=()=>{wi=i;renderWord();}; dots.appendChild(d); });
+function renderWord(){
+  const w=WORDS[wi];
+  wImg.textContent=w.img; wZh.textContent=w.zh;
+  wPhon.textContent = useZy? w.zy : w.py;
+  wEn.textContent='英文:'+w.en;
+  document.getElementById('wordcard').classList.remove('reveal');
+  document.querySelectorAll('.wdot').forEach((el,j)=>el.classList.toggle('on',j===wi));
+}
+function togglePhon(){ useZy=!useZy; renderWord(); }
+function speakWord(sl){ const s0=slow; if(sl) slow=true; speak(WORDS[wi].zh,()=>{}); slow=s0; }
+function revealEn(){ document.getElementById('wordcard').classList.add('reveal'); }
+renderWord();
+
+/* ---------------- 遊戲(Baamboozle 式框架) ---------------- */
+let turnA=true, qi=-1;
+const tiles=document.getElementById('tiles');
+QUESTIONS.forEach((q,i)=>{ const t=document.createElement('button'); t.className='tile'; t.textContent=i+1; t.id='tile'+i;
+  t.onclick=()=>{ qi=i; qText.textContent=q.q; aText.textContent='答案:'+q.a;
+    document.getElementById('qcard').classList.remove('revealed');
+    document.getElementById('qmodal').classList.add('open');
+    speak(q.q,()=>{}); };
+  tiles.appendChild(t); });
+function revealA(){ document.getElementById('qcard').classList.add('revealed'); }
+function judge(ok){
+  if(ok){ const el=document.getElementById(turnA?'scoreA':'scoreB'); el.textContent=+el.textContent+1; }
+  document.getElementById('tile'+qi).classList.add('used');
+  document.getElementById('qmodal').classList.remove('open');
+  turnA=!turnA;
+  document.getElementById('teamA').classList.toggle('turn',turnA);
+  document.getElementById('teamB').classList.toggle('turn',!turnA);
+}
+
+/* ---------------- 小工具 ---------------- */
+function openTk(){ document.getElementById('toolkit').classList.add('open'); }
+function closeTk(){ document.getElementById('toolkit').classList.remove('open'); stopTimer(); }
+let tSec=30, tInt=null;
+function startTimer(){ if(tInt) return; tInt=setInterval(()=>{ tSec--; tVal.textContent=tSec;
+  if(tSec<=0){ stopTimer(); tVal.textContent='⏰ 時間到!'; } },1000); }
+function stopTimer(){ clearInterval(tInt); tInt=null; }
+function resetTimer(){ stopTimer(); tSec=30; tVal.textContent=tSec; }
+function pickStudent(){ pickVal.textContent = STUDENTS[Math.floor(Math.random()*STUDENTS.length)]; }
+function makeGroups(){
+  const s=[...STUDENTS].sort(()=>Math.random()-.5);
+  grpVal.innerHTML='🐯 '+s.slice(0,4).join('、')+'<br>🐼 '+s.slice(4).join('、');
+}
+
+/* 控制列自動變淡 */
+let dimT=null;
+function armDim(){ const c=document.getElementById('ctrl'); c.classList.remove('dim');
+  clearTimeout(dimT); dimT=setTimeout(()=>c.classList.add('dim'), 3500); }
+['mousemove','touchstart','click'].forEach(ev=>document.addEventListener(ev, armDim));
+armDim();
+</script>
+</body>
+</html>
